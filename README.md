@@ -31,30 +31,34 @@ reports:
 
 ## Results
 
-The table and charts below were produced by running the full pipeline end-to-end.
+The table and charts below are **real results on the Kaggle `creditcard.csv`** dataset
+(284,807 transactions, 492 frauds), produced by running the full pipeline end-to-end.
 
-> [!IMPORTANT]
-> **These committed numbers come from a synthetic surrogate dataset**, not the real
-> Kaggle file. The real `creditcard.csv` (~150 MB) is licensed and **not committed** to
-> this repo, so the pipeline falls back to a generated stand-in with the **same schema
-> and ~0.17% imbalance** — this keeps the repo runnable out-of-the-box and makes the
-> charts *genuine model output*. **Drop the real CSV into `data/` and re-run to get the
-> true numbers.** On the real dataset, tree ensembles typically reach **PR-AUC ≈
-> 0.80–0.87**.
+> [!NOTE]
+> The real `creditcard.csv` (~144 MB) is licensed and **not committed** to this repo
+> (see [`.gitignore`](.gitignore)). Download it from
+> [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud), drop it into
+> `data/`, and re-run `python src/run_pipeline.py` to reproduce everything below. If the
+> file is absent, the pipeline auto-falls-back to a small synthetic surrogate (same
+> schema + imbalance) so the repo still runs out-of-the-box — but the numbers here are
+> from the **real dataset**.
 
 | Model | Precision | Recall | F1 | ROC-AUC | PR-AUC |
 |-------|-----------|--------|-----|---------|--------|
-| **XGBoost** | 0.758 | 0.806 | 0.781 | 0.999 | **0.869** |
-| Logistic Regression | 0.273 | 0.871 | 0.415 | 0.993 | 0.796 |
-| Random Forest | 0.857 | 0.387 | 0.533 | 0.998 | 0.726 |
+| **Random Forest** | 0.867 | 0.791 | 0.827 | 0.962 | **0.828** |
+| XGBoost | 0.781 | 0.797 | 0.789 | 0.976 | 0.827 |
+| Logistic Regression | 0.063 | 0.878 | 0.118 | 0.966 | 0.709 |
 
 *(Ranked by PR-AUC. Metrics at the default 0.5 threshold; the notebook also demonstrates
 threshold tuning — e.g. maximizing precision subject to recall ≥ 0.85.)*
 
-**Reading the results:** XGBoost gives the best precision/recall balance. Logistic
-Regression leans high-recall / low-precision (catches most fraud but with many false
-alarms). Random Forest is the opposite at the 0.5 cutoff (precise but conservative) —
-which is exactly why the **threshold is a business decision**, not a fixed 0.5.
+**Reading the results:** the two tree ensembles are effectively tied on PR-AUC
+(**Random Forest 0.828**, XGBoost 0.827) and give the strongest precision/recall balance
+— Random Forest is slightly more precise (0.867), XGBoost slightly higher recall (0.797).
+**Logistic Regression** catches the most fraud (recall 0.878) but at the default
+threshold it floods false positives (precision 0.063) — a textbook consequence of
+SMOTE + balanced weighting on a linear model, and exactly why PR-AUC and the **decision
+threshold**, not accuracy or the fixed 0.5 cutoff, drive model selection here.
 
 ### Confusion matrices
 ![Confusion matrices](images/confusion_matrices.png)
