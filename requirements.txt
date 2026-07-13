@@ -1,0 +1,16 @@
+# Core data / ML stack (pinned to tested versions)
+numpy==2.2.0
+pandas==2.2.3
+scikit-learn==1.6.1
+imbalanced-learn==0.14.2
+xgboost==3.3.0
+
+# Visualization
+matplotlib==3.10.1
+seaborn==0.13.2
+
+# Notebook / execution
+jupyter==1.1.1
+notebook==7.3.2
+nbconvert==7.16.4
+ipykernel==6.29.5
